@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz night answer sheet</title>
+<meta name="claude:search" content="A printable two-page A4 answer sheet for a five-round pub quiz: team name and score summary, boxes for a letters round, a numbers round and ten general questions, plus cut-out slips for a step-by-step clue round and an associations round. Plain black on white for printing.">
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box;min-width:0}
+html{background:#ddd}
+body{margin:0;font:11pt/1.35 "Helvetica Neue",Arial,sans-serif;color:#000}
+.page{background:#fff;width:210mm;min-height:297mm;margin:10mm auto;padding:12mm;box-shadow:0 2px 12px #0003}
+@media print{html{background:#fff}.page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;break-after:page}.page:last-child{break-after:auto}.noprint{display:none}}
+@media screen and (max-width:820px){.page{width:auto;margin:10px;padding:16px}}
+h1{font-size:20pt;margin:0}
+h2{font-size:13pt;margin:12px 0 6px;padding:4px 8px;background:#000;color:#fff;display:flex;justify-content:space-between}
+h2 small{font-weight:400;font-size:9pt}
+.top{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.line{border-bottom:1.5px solid #000;min-height:26px;display:flex;align-items:flex-end;gap:6px;padding-bottom:2px}
+.line span{font-size:9pt;color:#444;white-space:nowrap}
+table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #000;padding:4px 6px;height:28px;font-size:10pt;text-align:left;vertical-align:bottom}
+th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
+.n{width:30px;text-align:center;font-weight:700}
+.p{width:56px}
+.boxes{display:flex;gap:3px}
+.boxes i{width:22px;height:24px;border:1px solid #000;display:block}
+.sum td{height:34px;text-align:center;font-size:9pt;vertical-align:top}
+.sum th{text-align:center}
+.slip{border:1.5px dashed #000;padding:10px 12px;margin:10px 0;position:relative}
+.slip::before{content:"✂";position:absolute;top:-11px;left:-4px;background:#fff;font-size:13px}
+.slip .row{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:6px}
+.slip .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.host{border:2px solid #000;padding:2px 6px;font-size:9pt}
+.note{font-size:9pt;color:#333;margin:4px 0}
+.noprint{max-width:210mm;margin:10px auto;font:14px system-ui;padding:0 10px}
+</style>
+</head>
+<body>
+<p class="noprint">Print this page (Cmd + P / Ctrl + P) on A4, double-sided or two sheets. One copy per team. Cut the slips on page 2 apart, or let teams tear them off.</p>
+
+<section class="page">
+  <div class="top">
+    <h1>Quiz night · Answer sheet</h1>
+    <div class="line" style="width:60mm"><span>Table no.</span></div>
+  </div>
+  <div class="line" style="margin-top:8px"><span>Team name</span></div>
+
+  <table class="sum" style="margin-top:10px">
+    <tr><th>Letters</th><th>Numbers</th><th>Questions</th><th>Step by step</th><th>Associations</th><th>Total</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td style="border-width:2.5px"></td></tr>
+  </table>
+  <p class="note">The quizmaster fills in the scores.</p>
+
+  <h2>Round 1 · Letters <small>1 pt per letter · +5 for the longest word in the room</small></h2>
+  <table>
+    <tr><th class="n">#</th><th>Letters on screen</th><th>Your word</th><th class="p">Letters</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></td><td></td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Round 2 · Numbers <small>Exact 15 · off by 1–5: 10 · off by 6–10: 5</small></h2>
+  <table>
+    <tr><th class="n">#</th><th class="p">Target</th><th>How you got it (show every step)</th><th class="p">Result</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td></td><td style="height:44px"></td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td></td><td style="height:44px"></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Round 3 · General knowledge <small>2 pts per correct answer</small></h2>
+  <table>
+    <tr><th class="n">#</th><th>Answer</th><th class="p">Points</th><th class="n">#</th><th>Answer</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td></td><td></td><td class="n">6</td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td></td><td></td><td class="n">7</td><td></td><td></td></tr>
+    <tr><td class="n">3</td><td></td><td></td><td class="n">8</td><td></td><td></td></tr>
+    <tr><td class="n">4</td><td></td><td></td><td class="n">9</td><td></td><td></td></tr>
+    <tr><td class="n">5</td><td></td><td></td><td class="n">10</td><td></td><td></td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2>Round 4 · Step by step <small>Step 1: 20 · 2: 18 · 3: 16 · 4: 14 · 5: 12 · 6: 10 · 7: 8</small></h2>
+  <p class="note">When you know the answer, cut off the slip and hand it to the quizmaster. They write down the step you handed it in at. One answer per puzzle, so no second guesses.</p>
+  <div class="slip"><b>Step by step · Puzzle 1</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
+  </div>
+  <div class="slip"><b>Step by step · Puzzle 2</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
+  </div>
+
+  <h2>Round 5 · Associations <small>Final by row 1: 20 · 2: 15 · 3: 10 · 4: 5 · +2 per column</small></h2>
+  <p class="note">Write as many columns as you can and the final answer, then hand in the slip. The quizmaster writes down how many rows were open.</p>
+  <div class="slip"><b>Associations · Board 1</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
+    <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
+  </div>
+  <div class="slip"><b>Associations · Board 2</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
+    <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
+  </div>
+
+</section>
+</body>
+</html>
