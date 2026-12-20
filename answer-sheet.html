@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz night answer sheet</title>
-<meta name="claude:search" content="A printable two-page A4 answer sheet for a five-round pub quiz: team name and score summary, boxes for a letters round, a numbers round and ten general questions, plus cut-out slips for a step-by-step clue round and an associations round. Plain black on white for printing.">
+<meta name="claude:search" content="A printable two-page A4 answer sheet for a seven-round pub quiz in two parts: team name and score summary, boxes for letters, numbers, ten questions and a drawing tally, then intervals, step by step scores and cut-out associations slips. Plain black on white for printing.">
 <style>
 @page{size:A4;margin:12mm}
 *{box-sizing:border-box;min-width:0}
@@ -38,7 +38,7 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
 </style>
 </head>
 <body>
-<p class="noprint">Print this page (Cmd + P / Ctrl + P) on A4, double-sided or two sheets. One copy per team. Cut the slips on page 2 apart, or let teams tear them off.</p>
+<p class="noprint">Print this page (Cmd + P / Ctrl + P) on A4, double-sided or two sheets. One copy per team. Cut the associations slips on page 2 apart, or let teams tear them off.</p>
 
 <section class="page">
   <div class="top">
@@ -48,26 +48,26 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
   <div class="line" style="margin-top:8px"><span>Team name</span></div>
 
   <table class="sum" style="margin-top:10px">
-    <tr><th>Letters</th><th>Numbers</th><th>Questions</th><th>Step by step</th><th>Associations</th><th>Total</th></tr>
-    <tr><td></td><td></td><td></td><td></td><td></td><td style="border-width:2.5px"></td></tr>
+    <tr><th>Letters</th><th>Numbers</th><th>Questions</th><th>Drawing</th><th>Intervals</th><th>Step by step</th><th>Assoc.</th><th>Total</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td style="border-width:2.5px"></td></tr>
   </table>
   <p class="note">The quizmaster fills in the scores.</p>
 
-  <h2>Round 1 · Letters <small>1 pt per letter · +5 for the longest word in the room</small></h2>
+  <h2>Part 1 · Round 1 · Letters <small>1 pt per letter · +3 if as long as the computer’s word</small></h2>
   <table>
     <tr><th class="n">#</th><th>Letters on screen</th><th>Your word</th><th class="p">Letters</th><th class="p">Points</th></tr>
     <tr><td class="n">1</td><td><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></td><td></td><td></td><td></td></tr>
     <tr><td class="n">2</td><td><div class="boxes"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></td><td></td><td></td><td></td></tr>
   </table>
 
-  <h2>Round 2 · Numbers <small>Exact 15 · off by 1–5: 10 · off by 6–10: 5</small></h2>
+  <h2>Round 2 · Numbers <small>Exact 10 · off by 1–3: 5</small></h2>
   <table>
     <tr><th class="n">#</th><th class="p">Target</th><th>How you got it (show every step)</th><th class="p">Result</th><th class="p">Points</th></tr>
     <tr><td class="n">1</td><td></td><td style="height:44px"></td><td></td><td></td></tr>
     <tr><td class="n">2</td><td></td><td style="height:44px"></td><td></td><td></td></tr>
   </table>
 
-  <h2>Round 3 · General knowledge <small>2 pts per correct answer</small></h2>
+  <h2>Round 3 · 10 questions <small>1 pt correct · ½ pt partly correct</small></h2>
   <table>
     <tr><th class="n">#</th><th>Answer</th><th class="p">Points</th><th class="n">#</th><th>Answer</th><th class="p">Points</th></tr>
     <tr><td class="n">1</td><td></td><td></td><td class="n">6</td><td></td><td></td></tr>
@@ -76,22 +76,37 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
     <tr><td class="n">4</td><td></td><td></td><td class="n">9</td><td></td><td></td></tr>
     <tr><td class="n">5</td><td></td><td></td><td class="n">10</td><td></td><td></td></tr>
   </table>
+
+  <h2>Round 4 · Drawing <small>1 pt per correct guess · you may skip</small></h2>
+  <table class="sum">
+    <tr><th>FRI profs &amp; assistants</th><th>Graphs</th><th>Distributions</th><th>Animals (hard)</th><th>Furniture</th><th>Total</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <p class="note">The quizmaster writes how many terms your team guessed.</p>
 </section>
 
 <section class="page">
-  <h2>Round 4 · Step by step <small>Step 1: 20 · 2: 18 · 3: 16 · 4: 14 · 5: 12 · 6: 10 · 7: 8</small></h2>
-  <p class="note">When you know the answer, cut off the slip and hand it to the quizmaster. They write down the step you handed it in at. One answer per puzzle, so no second guesses.</p>
-  <div class="slip"><b>Step by step · Puzzle 1</b>
-    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
-    <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
-  </div>
-  <div class="slip"><b>Step by step · Puzzle 2</b>
-    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
-    <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
-  </div>
+  <h2>Part 2 · Round 5 · Intervals <small>Narrowest containing: 3 · containing: 1 · not containing: 0</small></h2>
+  <table>
+    <tr><th class="n">#</th><th>From</th><th>To</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">3</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">4</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">5</td><td></td><td></td><td></td></tr>
+  </table>
 
-  <h2>Round 5 · Associations <small>Final by row 1: 20 · 2: 15 · 3: 10 · 4: 5 · +2 per column</small></h2>
-  <p class="note">Write as many columns as you can and the final answer, then hand in the slip. The quizmaster writes down how many rows were open.</p>
+  <h2>Round 6 · Step by step <small>Step 1: 7 · 2: 6 · 3: 5 · 4: 4 · 5: 3 · 6: 2 · 7: 1 · wrong: 0</small></h2>
+  <p class="note">Write your answer on your board and show it. The quizmaster notes the step.</p>
+  <table>
+    <tr><th class="n">#</th><th>Answer</th><th class="p">Step</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">3</td><td></td><td></td><td></td></tr>
+  </table>
+
+  <h2>Round 7 · Associations <small>Column 4 / 3 / 2 / 1 · Final 10 / 8 / 6 / 4 by row, 2 at the end</small></h2>
+  <p class="note">Write what you guess any time. The quizmaster writes how many fields were open.</p>
   <div class="slip"><b>Associations · Board 1</b>
     <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
     <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
@@ -102,7 +117,6 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
     <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
     <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
   </div>
-
 </section>
 </body>
 </html>
