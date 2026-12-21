@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz night host screen</title>
-<meta name="claude:search" content="A host screen for a five-round pub quiz shown on a projector: a letters round, a numbers round with a built-in solver, ten general knowledge questions, a step-by-step clue round and an associations board. The quizmaster reveals letters, numbers, clues and board fields with buttons while a shared countdown timer runs; teams write answers on paper. Dark wine-red game-show styling with cream tiles.">
+<meta name="claude:search" content="A host screen for a six-round pub quiz shown on a projector: a letters round, a numbers round with a built-in solver, ten general knowledge questions, a step-by-step clue round, an associations board and an intervals round where teams estimate numbers with a range. The quizmaster reveals letters, numbers, clues and board fields with buttons while a shared countdown timer runs; teams write answers on paper. Dark wine-red game-show styling with cream tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -34,9 +34,11 @@ h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
 .tiles{display:grid;gap:clamp(6px,1vw,14px)}
 .tile{aspect-ratio:1;display:grid;place-items:center;border-radius:14px;background:var(--panel);border:2px dashed var(--line);font-weight:800;font-size:clamp(26px,5vw,76px);color:var(--mute)}
-.tile.on{background:var(--tile);color:var(--tink);border:0;box-shadow:0 6px 0 #b9a58f,0 14px 24px #0008;animation:pop .25s}
+.tile.on{background:var(--tile);color:var(--tink);border:0;box-shadow:0 6px 0 #b9a58f,0 14px 24px #0008}
+.tile.pop{animation:pop .25s}
 @keyframes pop{from{transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.qt{font-weight:800;font-size:clamp(24px,3.4vw,48px);line-height:1.15;margin:14px 0 20px;max-width:32ch}
 .big{font-weight:800;font-size:clamp(30px,5vw,72px);line-height:1.1;margin:18px 0}
 .reveal{background:var(--acc);color:#082a22;border-radius:16px;padding:16px 22px;font-weight:800;font-size:clamp(24px,3.4vw,48px);display:inline-block}
 .hint{color:var(--mute);font-size:15px}
@@ -50,7 +52,7 @@ h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
 .rounds p{margin:0;color:var(--mute);font-size:15px}
 /* steps */
 .steps{display:grid;gap:8px;margin:18px 0;padding:0;list-style:none}
-.steps li{display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:var(--panel);font-size:clamp(18px,2.2vw,30px)}
+.steps li{cursor:pointer;display:grid;grid-template-columns:3.2em 1fr auto;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:var(--panel);font-size:clamp(18px,2.2vw,30px)}
 .steps li b{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--line);font-size:.8em}
 .steps li.on b{background:var(--tile);color:var(--tink)}
 .steps li.cur{outline:3px solid var(--acc)}
@@ -82,7 +84,7 @@ h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
   <div id="timer">
     <span id="clock" aria-live="off">1:00</span>
     <button class="btn go" id="tgo">Start</button>
-    <button class="btn" id="treset">Reset</button>
+    <button class="btn" data-a="reset">Reset</button>
   </div>
 </header>
 <main id="stage"><p>Loading…</p></main>
@@ -93,7 +95,7 @@ h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
    QUIZ CONTENT — edit everything here (questions, answers, timers).
    ===================================================================== */
 const D = {
-  timers:{ letters:60, numbers:90, questions:30, steps:20, assoc:30 },
+  timers:{ letters:60, numbers:90, questions:30, steps:20, assoc:30, intervals:30 },
   letters:[
     { letters:"PSHONECTAMRI", best:"ATMOSPHERIC (11)" },
     { letters:"TNRGOEILASEN", best:"GENERATIONS (11)" }
@@ -102,63 +104,101 @@ const D = {
     { target:512, nums:[4,7,2,9,15,75], sol:"75 × 7 − 15 + 2" },
     { target:863, nums:[5,3,8,6,20,100], sol:"8 × 100 + (20 + 6 − 5) × 3" }
   ],
+  // Same format as your questions JSON.
   questions:[
-    { q:"What is the capital city of Australia?", a:"Canberra" },
-    { q:"How many bones are there in the adult human body?", a:"206" },
-    { q:"Which planet is known as the Red Planet?", a:"Mars" },
-    { q:"Who painted “The Starry Night”?", a:"Vincent van Gogh" },
-    { q:"What is the chemical symbol for gold?", a:"Au" },
-    { q:"In which year did the Berlin Wall fall?", a:"1989" },
-    { q:"What is the longest river in Europe?", a:"Volga" },
-    { q:"Which country has won the most FIFA World Cups?", a:"Brazil (5)" },
-    { q:"Which language has the most native speakers in the world?", a:"Mandarin Chinese" },
-    { q:"What is the highest mountain in Slovenia?", a:"Triglav (2,864 m)" }
+    { id:1, question:"Which open-source data mining tool, developed at UL FRI in Ljubljana, is named after a fruit?", answer:"Orange" },
+    { id:2, question:"Which Dutch programmer created the Python programming language?", answer:"Guido van Rossum" },
+    { id:3, question:"The name Jupyter refers to which three programming languages?", answer:"Julia, Python, R" },
+    { id:4, question:"Which plot, invented by John Tukey, shows the median, quartiles and outliers of a dataset?", answer:"Box plot (box-and-whisker plot)" },
+    { id:5, question:"Which long-time professor at UL FRI wrote the well-known textbook 'Prolog Programming for Artificial Intelligence'?", answer:"Ivan Bratko" },
+    { id:6, question:"Which IBM computer defeated world chess champion Garry Kasparov in 1997?", answer:"Deep Blue" },
+    { id:7, question:"What does CSV stand for?", answer:"Comma-separated values" },
+    { id:8, question:"Which 2017 Google paper introduced the Transformer architecture?", answer:"Attention Is All You Need" },
+    { id:9, question:"Which company awarded a $1 million prize in 2009 to the team that improved its movie recommendation algorithm by 10%?", answer:"Netflix (the Netflix Prize)" },
+    { id:10, question:"What does ROC, as in ROC curve, stand for?", answer:"Receiver Operating Characteristic" }
   ],
+  // Same format as your step-by-step JSON: points are per step.
   steps:[
-    { answer:"Nikola Tesla", clues:[
-      "Born in 1856, during a summer thunderstorm",
-      "Worked briefly for Thomas Edison",
-      "Spent his last years feeding pigeons in a New York hotel",
-      "The SI unit of magnetic flux density carries his name",
-      "Champion of alternating current (AC)",
-      "Famous for his coil",
-      "An electric car brand is named after him" ]},
-    { answer:"Olympic Games", clues:[
-      "Pierre de Coubertin revived them",
-      "The modern version started in Athens in 1896",
-      "A flame is carried from Greece",
-      "Five interlocking rings",
-      "Held every four years",
-      "Gold, silver and bronze",
-      "Paris 2024, Los Angeles 2028" ]}
+    { round:1, answer:"Wikipedia", steps:[
+      { step:1, points:7, clue:"Its predecessor project was written only by vetted experts and had a slow, seven-step review process." },
+      { step:2, points:6, clue:"It went online on 15 January 2001." },
+      { step:3, points:5, clue:"It was started by Jimmy Wales and Larry Sanger." },
+      { step:4, points:4, clue:"Its name joins a Hawaiian word meaning 'quick' with the name of a reference work." },
+      { step:5, points:3, clue:"It runs on MediaWiki software and is run by the nonprofit Wikimedia Foundation." },
+      { step:6, points:2, clue:"Its logo is an unfinished globe made of puzzle pieces, carrying characters from many writing systems." },
+      { step:7, points:1, clue:"It is the free online encyclopedia that anyone can edit." } ]},
+    { round:2, answer:"Alan Turing", steps:[
+      { step:1, points:7, clue:"At 22, in 1935, he became a fellow of King's College, Cambridge." },
+      { step:2, points:6, clue:"He earned his PhD at Princeton under Alonzo Church." },
+      { step:3, points:5, clue:"During World War II he headed Hut 8 at Bletchley Park." },
+      { step:4, points:4, clue:"His Bombe machine helped break the German Enigma cipher." },
+      { step:5, points:3, clue:"The most prestigious award in computing, often called its 'Nobel Prize', carries his name." },
+      { step:6, points:2, clue:"His portrait has been on the Bank of England £50 note since 2021." },
+      { step:7, points:1, clue:"Benedict Cumberbatch played him in the 2014 film The Imitation Game." } ]},
+    { round:3, answer:"Jure Leskovec", steps:[
+      { step:1, points:7, clue:"He was born in May 1980 in Ljubljana." },
+      { step:2, points:6, clue:"He earned a BSc in Computer Science at the University of Ljubljana in 2004 and a PhD at Carnegie Mellon in 2008." },
+      { step:3, points:5, clue:"He spent a year as a postdoc at Cornell before joining a faculty in California in 2009." },
+      { step:4, points:4, clue:"He co-founded a startup called Kosei in 2014, which Pinterest acquired in 2015. He later served as Pinterest's Chief Scientist." },
+      { step:5, points:3, clue:"He pioneered the field of Graph Neural Networks and co-authored PyG, the most widely used GNN library." },
+      { step:6, points:2, clue:"He teaches the Stanford course CS224W, Machine Learning with Graphs. He co-founded the startup Kumo.AI." },
+      { step:7, points:1, clue:"He is a Slovenian professor at Stanford and a co-author of the textbook Mining of Massive Datasets." } ]}
   ],
+  // Same format as asociacije.json: paste more boards into this array to add them.
   assoc:[
-    { final:"MUSIC", cols:[
-      { answer:"NOTE",  clues:["Bank","Sticky","Foot","Love"] },
-      { answer:"ROCK",  clues:["Hard","Punk","Classic","Bottom"] },
-      { answer:"BAND",  clues:["Rubber","Boy","Wedding","Brass"] },
-      { answer:"STAGE", clues:["Back","Fright","Coach","Dive"] } ]},
-    { final:"SUMMER", cols:[
-      { answer:"SUN",       clues:["Glasses","Flower","Rise","Burn"] },
-      { answer:"BEACH",     clues:["Volleyball","Towel","Ball","Sand"] },
-      { answer:"ICE CREAM", clues:["Cone","Scoop","Vanilla","Gelato"] },
-      { answer:"HOLIDAY",   clues:["Bank","Package","Christmas","Inn"] } ]}
+    { final:"BOOTSTRAP", accept:["BOOTSTRAPPING"], columns:[
+      { label:"A", solution:"SAMPLING",    clues:["Music","Blood","Survey","Random"] },
+      { label:"B", solution:"BOOT",        clues:["Italy","Cowboy","Kick","Restart"] },
+      { label:"C", solution:"REPLACEMENT", clues:["Hormone","Hip","Substitute","Spare part"] },
+      { label:"D", solution:"CONFIDENCE",  clues:["Vote","Trust","Level","Self-esteem"] } ]},
+    { final:"SNOW", accept:[], columns:[
+      { label:"A", solution:"SKI",     clues:["Poles","Jump","Planica","Goggles"] },
+      { label:"B", solution:"WHITE",   clues:["Noise","Wine","Chocolate","Wedding dress"] },
+      { label:"C", solution:"DWARFS",  clues:["Pluto","Star","Tolkien","Mine"] },
+      { label:"D", solution:"HEXAGON", clues:["Catan","Nut","Benzene","Honeycomb"] } ]},
+    { final:"GRADIENT", accept:[], columns:[
+      { label:"A", solution:"COLOR",         clues:["Blind","Wheel","Rainbow","Palette"] },
+      { label:"B", solution:"CONCENTRATION", clues:["Meditation","Chemistry","Molarity","Focus"] },
+      { label:"C", solution:"BOOSTING",      clues:["Ego","Immune system","Morale","Rocket"] },
+      { label:"D", solution:"NABLA",         clues:["Harp","Del","Maxwell's equations","Laplace"] } ]}
+  ],
+  // Same format as intervals.json.
+  intervals:[
+    { question:"How many possible games of tic-tac-toe are there (counting every sequence of moves until someone wins or the board fills)?", answer:"255,168" },
+    { question:"How many different chess games are possible after each player has made 2 moves?", answer:"197,281" },
+    { question:"How many different positions can a Rubik's cube be in?", answer:"43,252,003,274,489,856,000 (≈ 4.3 × 10^19)" },
+    { question:"How many pixels are there in one 4K UHD frame?", answer:"8,294,400 (3840 × 2160)" },
+    { question:"How many keys does a standard piano have?", answer:"88" },
+    { question:"How many bones are there in an adult human body?", answer:"206" },
+    { question:"What is the average distance from the Earth to the Moon, in km?", answer:"384,400 km" },
+    { question:"In what year was the first commercial Christmas card sold?", answer:"1843" },
+    { question:"What is the surface temperature of the Sun, in kelvin?", answer:"5,772 K" },
+    { question:"In what year was the first-ever SMS sent? (Its text was \"Merry Christmas\".)", answer:"1992" },
+    { question:"In what year was Bayes' theorem published?", answer:"1763" },
+    { question:"In what year was the term \"machine learning\" coined?", answer:"1959" },
+    { question:"How many parameters does GPT-3 have?", answer:"175 billion" },
+    { question:"How many different valid, completely filled 9×9 Sudoku grids exist?", answer:"6,670,903,752,021,072,936,960 (≈ 6.67 × 10^21)" },
+    { question:"How many code points does Unicode have room for?", answer:"1,114,112" }
   ]
 };
-const STEP_PTS=[20,18,16,14,12,10,8], ASSOC_PTS=[20,15,10,5];
+const ASSOC_PTS=[20,15,10,5];
 /* ===================================================================== */
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const pick=s=>s[rnd(s.length)];
-const VIEWS=[['home','Start'],['letters','Letters'],['numbers','Numbers'],['questions','Questions'],['steps','Step by step'],['assoc','Associations'],['key','Answer key']];
+const VIEWS=[['home','Start'],['letters','Letters'],['numbers','Numbers'],['questions','Questions'],['steps','Step by step'],['assoc','Associations'],['intervals','Intervals'],['key','Answer key']];
 
 const fresh=()=>({view:'home',
-  L:{r:0,letters:D.letters[0].letters.split(''),shown:0,best:false},
-  N:{r:0,target:D.numbers[0].target,nums:D.numbers[0].nums.slice(),shown:0,sol:''},
-  Q:{i:0,ans:false}, K:{r:0,shown:0,ans:false}, A:{r:0,open:[],cols:[],fin:false}});
+  L:{r:0,letters:D.letters[0].letters.split(''),open:Array(12).fill(false),best:false},
+  N:{r:0,target:D.numbers[0].target,nums:D.numbers[0].nums.slice(),open:Array(7).fill(false),sol:''},
+  Q:{i:0,ans:false}, K:{r:0,open:Array(D.steps[0].steps.length).fill(false),ans:false}, A:{r:0,open:[],cols:[],fin:false}, I:{i:0,ans:false}});
 let S=fresh();
+let POP=new Set();
+const openNext=(a,tag)=>{const i=a.indexOf(false);if(i>=0){a[i]=true;if(tag)POP.add(tag+i)}return a.every(Boolean)};
+const flip=(a,k,tag)=>{a[k]=!a[k];if(a[k])POP.add(tag+k)};
+const RESET='<button class="btn" data-a="reset">Reset round</button>';
 
 /* ---------- timer ---------- */
 let T={left:60,total:60,run:false,id:0}, ac=null;
@@ -175,15 +215,16 @@ function toggleT(){if(T.run){clearInterval(T.id);T.run=false;drawT()}else startT
 function randLetters(){const v="AAAEEEEIIIOOU",c="BBCCDDDFGGHHLLLMMNNNNPPRRRRSSSSTTTTVWYK";
   const a=[...Array(5)].map(()=>pick(v)).concat([...Array(7)].map(()=>pick(c)));
   for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function vLetters(){const L=S.L,best=L.r<D.letters.length?D.letters[L.r].best:'';
+function vLetters(){const L=S.L,best=L.r<D.letters.length?D.letters[L.r].best:'',all=L.open.every(Boolean);
   return `<h2>Round 1 · Letters</h2>
   <p class="sub">Make the longest word from these 12 letters. Each letter can be used once. 1 point per letter, +5 for the longest correct word in the room.</p>
   ${rounds(D.letters.length,L.r,'lr')}
-  <div class="tiles" style="grid-template-columns:repeat(6,minmax(0,1fr))">${L.letters.map((x,i)=>`<div class="tile ${i<L.shown?'on':''}">${i<L.shown?esc(x):'?'}</div>`).join('')}</div>
+  <div class="tiles" style="grid-template-columns:repeat(6,minmax(0,1fr))">${L.letters.map((x,i)=>`<button class="tile ${L.open[i]?'on':''} ${POP.has('l'+i)?'pop':''}" data-a="lt" data-k="${i}">${L.open[i]?esc(x):'?'}</button>`).join('')}</div>
   <div class="bar">
-    <button class="btn go" data-a="lnext" ${L.shown>=12?'disabled':''}>Reveal next letter</button>
-    <button class="btn" data-a="lall" ${L.shown>=12?'disabled':''}>Reveal all</button>
-    ${best?`<button class="btn" data-a="lbest" ${L.shown<12?'disabled':''}>Show longest word</button>`:''}
+    <button class="btn go" data-a="lnext" ${all?'disabled':''}>Reveal next letter</button>
+    <button class="btn" data-a="lall" ${all?'disabled':''}>Reveal all</button>
+    ${best?`<button class="btn" data-a="lbest">${L.best?'Hide longest word':'Show longest word'}</button>`:''}
+    ${RESET}
   </div>
   ${L.best&&best?`<div class="reveal">${esc(best)}</div><p class="hint">Longest word the quizmaster found. A team may find an equally long or longer valid word.</p>`:''}`}
 
@@ -209,44 +250,47 @@ function solve(nums,target){
   rec(nums.map(v=>({v,p:3,e:String(v)})));
   return best}
 function randNumbers(){return{target:101+rnd(899),nums:[...Array(4)].map(()=>1+rnd(9)).concat([pick([10,15,20]),pick([25,50,75,100])])}}
-function vNumbers(){const N=S.N,t=String(N.target).split('');
+function vNumbers(){const N=S.N,t=String(N.target).split(''),all=N.open.every(Boolean);
   return `<h2>Round 2 · Numbers</h2>
   <p class="sub">Reach the target using the six numbers with + − × ÷. Each number once, no fractions. Exact: 15 points · off by 1–5: 10 · off by 6–10: 5.</p>
   ${rounds(D.numbers.length,N.r,'nr')}
   <p class="hint">Target</p>
-  <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,420px)">${t.map(d=>`<div class="tile ${N.shown>0?'on':''}">${N.shown>0?d:'?'}</div>`).join('')}</div>
+  <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,420px)">${t.map(d=>`<button class="tile ${N.open[0]?'on':''} ${POP.has('n0')?'pop':''}" data-a="nt" data-k="0">${N.open[0]?d:'?'}</button>`).join('')}</div>
   <p class="hint" style="margin-top:18px">Numbers</p>
-  <div class="tiles" style="grid-template-columns:repeat(6,minmax(0,1fr))">${N.nums.map((n,i)=>`<div class="tile ${N.shown>i+1?'on':''}" style="aspect-ratio:1.3;font-size:clamp(22px,3.6vw,56px)">${N.shown>i+1?n:'?'}</div>`).join('')}</div>
+  <div class="tiles" style="grid-template-columns:repeat(6,minmax(0,1fr))">${N.nums.map((n,i)=>`<button class="tile ${N.open[i+1]?'on':''} ${POP.has('n'+(i+1))?'pop':''}" data-a="nt" data-k="${i+1}" style="aspect-ratio:1.3;font-size:clamp(22px,3.6vw,56px)">${N.open[i+1]?n:'?'}</button>`).join('')}</div>
   <div class="bar">
-    <button class="btn go" data-a="nnext" ${N.shown>=7?'disabled':''}>${N.shown?'Reveal next number':'Reveal target'}</button>
-    <button class="btn" data-a="nall" ${N.shown>=7?'disabled':''}>Reveal all</button>
-    <button class="btn" data-a="nsol" ${N.shown<7?'disabled':''}>Show a solution</button>
+    <button class="btn go" data-a="nnext" ${all?'disabled':''}>${N.open[0]?'Reveal next number':'Reveal target'}</button>
+    <button class="btn" data-a="nall" ${all?'disabled':''}>Reveal all</button>
+    <button class="btn" data-a="nsol">${N.sol?'Hide solution':'Show a solution'}</button>
+    ${RESET}
   </div>
   ${N.sol?`<div class="reveal">${esc(N.sol)}</div>`:''}`}
 
 /* ---------- questions ---------- */
 function vQuestions(){const Q=S.Q,x=D.questions[Q.i];
-  return `<h2>Round 3 · General knowledge <span class="pts">2 pts each</span></h2>
-  <p class="big" style="color:var(--acc)">${Q.i+1} / ${D.questions.length}</p>
-  <p class="big">${esc(x.q)}</p>
-  ${Q.ans?`<div class="reveal">${esc(x.a)}</div>`:''}
+  return `<h2>Round 3 · General knowledge <span class="pts">${Q.i+1} / ${D.questions.length}</span></h2>
+  <p class="hint">2 points per correct answer</p>
+  <p class="qt">${esc(x.question)}</p>
+  ${Q.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
   <div class="bar">
     <button class="btn" data-a="qprev" ${Q.i?'':'disabled'}>Previous</button>
     <button class="btn" data-a="qans">${Q.ans?'Hide answer':'Show answer'}</button>
     <button class="btn go" data-a="qnext" ${Q.i<D.questions.length-1?'':'disabled'}>Next question</button>
+    ${RESET}
   </div>
   <p class="hint">Tip: go through all ten first, then come back with Previous and show the answers together.</p>`}
 
 /* ---------- step by step ---------- */
-function vSteps(){const K=S.K,x=D.steps[K.r];
-  return `<h2>Round 4 · Step by step ${K.shown?`<span class="pts">now worth ${STEP_PTS[K.shown-1]}</span>`:''}</h2>
-  <p class="sub">Seven clues, hardest first. When you know it, write the answer on your slip and hand it in: the quizmaster writes the current step on it. One slip per team per puzzle.</p>
+function vSteps(){const K=S.K,x=D.steps[K.r],top=K.open.lastIndexOf(true),all=K.open.every(Boolean);
+  return `<h2>Round 4 · Step by step ${top>=0?`<span class="pts">now worth ${x.steps[top].points}</span>`:''}</h2>
+  <p class="sub">Seven clues, hardest first; the earlier you hand in your slip, the more points. When you know it, write the answer on your slip and hand it in: the quizmaster writes the current step on it. One slip per team per puzzle.</p>
   ${rounds(D.steps.length,K.r,'kr','Puzzle')}
-  <ol class="steps">${x.clues.map((c,i)=>`<li class="${i<K.shown?'on':''} ${i===K.shown-1?'cur':''}"><b>${i+1}</b>${i<K.shown?`<span>${esc(c)}</span>`:'<span class="q">?</span>'}<small>${STEP_PTS[i]} pts</small></li>`).join('')}</ol>
+  <ol class="steps">${x.steps.map((st,i)=>`<li class="${K.open[i]?'on':''} ${i===top?'cur':''}" data-a="kt" data-k="${i}" role="button" tabindex="0"><b>${i+1}</b>${K.open[i]?`<span>${esc(st.clue)}</span>`:'<span class="q">?</span>'}<small>${st.points} ${st.points===1?'pt':'pts'}</small></li>`).join('')}</ol>
   ${K.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
   <div class="bar">
-    <button class="btn go" data-a="knext" ${K.shown>=7?'disabled':''}>${K.shown?'Next clue':'First clue'}</button>
+    <button class="btn go" data-a="knext" ${all?'disabled':''}>${top>=0?'Next clue':'First clue'}</button>
     <button class="btn" data-a="kans">${K.ans?'Hide answer':'Show answer'}</button>
+    ${RESET}
   </div>`}
 
 /* ---------- associations ---------- */
@@ -255,20 +299,34 @@ function vAssoc(){const A=S.A,x=D.assoc[A.r],L='ABCD';
   return `<h2>Round 5 · Associations ${stage?`<span class="pts">final now worth ${ASSOC_PTS[Math.min(stage,4)-1]}</span>`:''}</h2>
   <p class="sub">Four clues lead to each column word; the four column words lead to the final answer. Hand in your slip any time; the quizmaster writes the current row on it. Final: 20 / 15 / 10 / 5 by row · +2 per correct column.</p>
   ${rounds(D.assoc.length,A.r,'ar','Board')}
-  <div class="board">${x.cols.map((c,ci)=>`<div class="col"><h3>${L[ci]}</h3>
+  <div class="board">${x.columns.map((c,ci)=>`<div class="col"><h3>${esc(c.label||L[ci])}</h3>
     ${c.clues.map((w,ri)=>{const k=ci+''+ri,on=A.open.includes(k);return `<button class="f ${on?'on':''}" data-a="af" data-k="${k}">${on?esc(w):L[ci]+(ri+1)}</button>`}).join('')}
-    <button class="f sol ${A.cols[ci]?'on':''}" data-a="ac" data-k="${ci}">${A.cols[ci]?esc(c.answer):'Column '+L[ci]}</button></div>`).join('')}
-    <button class="f sol final ${A.fin?'on':''}" data-a="afin">${A.fin?esc(x.final):'Final answer'}</button>
+    <button class="f sol ${A.cols[ci]?'on':''}" data-a="ac" data-k="${ci}">${A.cols[ci]?esc(c.solution):'Column '+esc(c.label||L[ci])}</button></div>`).join('')}
+    <button class="f sol final ${A.fin?'on':''}" data-a="aft">${A.fin?esc(x.final)+(x.accept&&x.accept.length?`<small style="display:block;font-size:.4em;font-weight:600">also accepted: ${x.accept.map(esc).join(', ')}</small>`:''):'Final answer'}</button>
   </div>
   <div class="bar">
     <button class="btn go" data-a="arow" ${A.open.length>=16?'disabled':''}>Open next row</button>
     <button class="btn" data-a="acols">Reveal all columns</button>
     <button class="btn" data-a="afin">Reveal final</button>
+    ${RESET}
+  </div>`}
+
+/* ---------- intervals ---------- */
+function vIntervals(){const I=S.I,x=D.intervals[I.i];
+  return `<h2>Round 6 · Intervals <span class="pts">${I.i+1} / ${D.intervals.length}</span></h2>
+  <p class="hint">Write a lower and an upper bound. 2 points if the true answer is inside your range, +1 for the narrowest correct range in the room.</p>
+  <p class="qt">${esc(x.question)}</p>
+  ${I.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
+  <div class="bar">
+    <button class="btn" data-a="iprev" ${I.i?'':'disabled'}>Previous</button>
+    <button class="btn" data-a="ians">${I.ans?'Hide answer':'Show answer'}</button>
+    <button class="btn go" data-a="inext" ${I.i<D.intervals.length-1?'':'disabled'}>Next question</button>
+    ${RESET}
   </div>`}
 
 /* ---------- home & key ---------- */
-const R=[['Letters','12 letters, longest word wins','letters'],['Numbers','Hit the target with + − × ÷','numbers'],['Questions','10 general knowledge questions','questions'],['Step by step','7 clues, the earlier the better','steps'],['Associations','4 columns, 1 final answer','assoc']];
-function vHome(){return `<h1>Quiz night in five rounds</h1>
+const R=[['Letters','12 letters, longest word wins','letters'],['Numbers','Hit the target with + − × ÷','numbers'],['Questions','10 general knowledge questions','questions'],['Step by step','7 clues, the earlier the better','steps'],['Associations','4 columns, 1 final answer','assoc'],['Intervals','15 estimates: give a range','intervals']];
+function vHome(){return `<h1>Quiz night in six rounds</h1>
   <p class="sub">Show this screen on the projector. Every team gets one answer sheet; you mark the sheets after the quiz. Use the buttons to reveal letters, numbers and clues, and the timer at the top. Keyboard: → reveals the next thing, T starts or pauses the timer.</p>
   <div class="rounds">${R.map((r,i)=>`<a href="#${r[2]}"><i>${i+1}</i><h3>${r[0]}</h3><p>${r[1]}</p></a>`).join('')}</div>
   <div class="bar"><a class="btn" style="text-decoration:none" href="answer-sheet.html" target="_blank">Open the printable answer sheet</a><button class="btn" data-a="restart">Reset all rounds</button></div>`}
@@ -276,49 +334,68 @@ function vKey(){return `<h2>Answer key</h2><p class="sub">For marking the sheets
   <div class="key">
   <section><h3>1 · Letters</h3><ol>${D.letters.map(x=>`<li>${esc(x.letters.split('').join(' '))} → <b>${esc(x.best)}</b></li>`).join('')}</ol><em>1 pt per letter, +5 for longest in the room</em></section>
   <section><h3>2 · Numbers</h3><ol>${D.numbers.map(x=>`<li>${x.target} from ${x.nums.join(', ')} → <b>${esc(x.sol)}</b></li>`).join('')}</ol><em>Exact 15 · ±1–5: 10 · ±6–10: 5</em></section>
-  <section><h3>3 · Questions</h3><ol>${D.questions.map(x=>`<li>${esc(x.a)}</li>`).join('')}</ol><em>2 pts each</em></section>
-  <section><h3>4 · Step by step</h3><ol>${D.steps.map(x=>`<li><b>${esc(x.answer)}</b></li>`).join('')}</ol><em>Step 1–7: ${STEP_PTS.join(' / ')} pts</em></section>
-  <section><h3>5 · Associations</h3><ol>${D.assoc.map(x=>`<li>${x.cols.map(c=>esc(c.answer)).join(', ')} → <b>${esc(x.final)}</b></li>`).join('')}</ol><em>Final by row 1–4: ${ASSOC_PTS.join(' / ')} · +2 per column</em></section>
+  <section><h3>3 · Questions</h3><ol>${D.questions.map(x=>`<li>${esc(x.answer)}</li>`).join('')}</ol><em>2 pts each</em></section>
+  <section><h3>4 · Step by step</h3><ol>${D.steps.map(x=>`<li><b>${esc(x.answer)}</b></li>`).join('')}</ol><em>Step 1–7: ${D.steps[0].steps.map(t=>t.points).join(' / ')} pts</em></section>
+  <section><h3>5 · Associations</h3><ol>${D.assoc.map(x=>`<li>${x.columns.map(c=>esc(c.solution)).join(', ')} → <b>${esc(x.final)}</b>${x.accept&&x.accept.length?` <em>(also ${x.accept.map(esc).join(', ')})</em>`:''}</li>`).join('')}</ol><em>Final by row 1–4: ${ASSOC_PTS.join(' / ')} · +2 per column</em></section>
+  <section><h3>6 · Intervals</h3><ol>${D.intervals.map(x=>`<li>${esc(x.answer)}</li>`).join('')}</ol><em>2 pts if inside the range · +1 for the narrowest correct range</em></section>
   </div>`}
 
 function rounds(n,cur,act,word='Round'){
+  if(n<2&&act!=='lr'&&act!=='nr')return '';
   return `<div class="bar">${[...Array(n)].map((_,i)=>`<button class="btn" aria-pressed="${cur===i}" data-a="${act}" data-k="${i}">${word} ${i+1}</button>`).join('')}${act==='lr'||act==='nr'?`<button class="btn" aria-pressed="${cur===n}" data-a="${act}" data-k="${n}">Random</button>`:''}</div>`}
 
-const V={home:vHome,letters:vLetters,numbers:vNumbers,questions:vQuestions,steps:vSteps,assoc:vAssoc,key:vKey};
-function render(){$('#stage').innerHTML=V[S.view]();
+const V={home:vHome,letters:vLetters,numbers:vNumbers,questions:vQuestions,steps:vSteps,assoc:vAssoc,intervals:vIntervals,key:vKey};
+function render(){$('#stage').innerHTML=V[S.view]();POP.clear();
   $('#nav').innerHTML=VIEWS.map(([k,t])=>`<a href="#${k}" ${k===S.view?'aria-current="page"':''}>${t}</a>`).join('')}
 
 function go(){const h=location.hash.slice(1);const v=V[h]?h:'home';if(v!==S.view){S.view=v;if(D.timers[v])setT(D.timers[v])}render()}
 
 /* ---------- actions ---------- */
 const act={
-  lr(k){const L=S.L;L.r=+k;L.letters=L.r<D.letters.length?D.letters[L.r].letters.split(''):randLetters();L.shown=0;L.best=false;setT(D.timers.letters)},
-  lnext(){if(++S.L.shown>=12)startT()}, lall(){S.L.shown=12;startT()}, lbest(){S.L.best=!S.L.best},
-  nr(k){const N=S.N;N.r=+k;const x=N.r<D.numbers.length?D.numbers[N.r]:randNumbers();N.target=x.target;N.nums=x.nums.slice();N.shown=0;N.sol='';setT(D.timers.numbers)},
-  nnext(){if(++S.N.shown>=7)startT()}, nall(){S.N.shown=7;startT()},
+  lr(k){const L=S.L;L.r=+k;L.letters=L.r<D.letters.length?D.letters[L.r].letters.split(''):randLetters();L.open=Array(12).fill(false);L.best=false;setT(D.timers.letters)},
+  lt(k){flip(S.L.open,+k,'l')},
+  lnext(){if(openNext(S.L.open,'l'))startT()}, lall(){S.L.open.forEach((o,i)=>{if(!o)POP.add('l'+i)});S.L.open.fill(true);startT()}, lbest(){S.L.best=!S.L.best},
+  nr(k){const N=S.N;N.r=+k;const x=N.r<D.numbers.length?D.numbers[N.r]:randNumbers();N.target=x.target;N.nums=x.nums.slice();N.open=Array(7).fill(false);N.sol='';setT(D.timers.numbers)},
+  nt(k){flip(S.N.open,+k,'n')},
+  nnext(){if(openNext(S.N.open,'n'))startT()}, nall(){S.N.open.forEach((o,i)=>{if(!o)POP.add('n'+i)});S.N.open.fill(true);startT()},
   nsol(){const N=S.N,pre=N.r<D.numbers.length&&D.numbers[N.r].sol;
+    if(N.sol){N.sol='';return}
     if(pre){N.sol=pre;return}
     N.sol='Solving…';render();
     setTimeout(()=>{const b=solve(N.nums,N.target);N.sol=b.d?`Closest: ${b.e} = ${b.v} (off by ${b.d})`:`${b.e} = ${b.v}`;render()},30)},
   qprev(){S.Q.i--;S.Q.ans=false;setT(D.timers.questions)}, qnext(){S.Q.i++;S.Q.ans=false;setT(D.timers.questions);startT()}, qans(){S.Q.ans=!S.Q.ans},
-  kr(k){S.K={r:+k,shown:0,ans:false};setT(D.timers.steps)}, knext(){S.K.shown++;setT(D.timers.steps);startT()}, kans(){S.K.ans=!S.K.ans},
+  kr(k){S.K={r:+k,open:Array(D.steps[+k].steps.length).fill(false),ans:false};setT(D.timers.steps)}, knext(){openNext(S.K.open);setT(D.timers.steps);startT()},
+  kt(k){S.K.open[+k]=!S.K.open[+k]}, kans(){S.K.ans=!S.K.ans},
   ar(k){S.A={r:+k,open:[],cols:[],fin:false};setT(D.timers.assoc)},
-  af(k){const o=S.A.open;if(!o.includes(k))o.push(k)},
+  af(k){const o=S.A.open,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1)},
+  aft(){S.A.fin=!S.A.fin},
   arow(){const A=S.A;const row=[0,1,2,3].find(r=>[0,1,2,3].some(c=>!A.open.includes(c+''+r)));if(row===undefined)return;
     for(let c=0;c<4;c++)if(!A.open.includes(c+''+row))A.open.push(c+''+row);setT(D.timers.assoc);startT()},
   ac(k){S.A.cols[+k]=!S.A.cols[+k]}, acols(){S.A.cols=[1,1,1,1]}, afin(){S.A.fin=true;S.A.cols=[1,1,1,1]},
-  restart(){S=fresh();setT(60)}
+  iprev(){S.I.i--;S.I.ans=false;setT(D.timers.intervals)}, inext(){S.I.i++;S.I.ans=false;setT(D.timers.intervals);startT()}, ians(){S.I.ans=!S.I.ans},
+  restart(){S=fresh();setT(60)},
+  // Reset round: closes everything in the round on screen and resets the timer
+  reset(){const v=S.view;
+    if(v==='letters'){S.L.open.fill(false);S.L.best=false}
+    if(v==='numbers'){S.N.open.fill(false);S.N.sol=''}
+    if(v==='questions')S.Q={i:0,ans:false};
+    if(v==='steps'){S.K.open.fill(false);S.K.ans=false}
+    if(v==='assoc')S.A={r:S.A.r,open:[],cols:[],fin:false};
+    if(v==='intervals')S.I={i:0,ans:false};
+    setT(D.timers[v]||T.total)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act[b.dataset.a](b.dataset.k);render()});
-$('#tgo').onclick=toggleT; $('#treset').onclick=()=>setT(T.total);
-const NEXT={letters:'lnext',numbers:'nnext',questions:'qnext',steps:'knext',assoc:'arow'};
+$('#tgo').onclick=toggleT;
+const NEXT={letters:'lnext',numbers:'nnext',questions:'qnext',steps:'knext',assoc:'arow',intervals:'inext'};
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
   if(e.key==='t'||e.key==='T'){toggleT();e.preventDefault()}
   else if(e.key==='ArrowRight'&&NEXT[S.view]){const b=document.querySelector(`[data-a="${NEXT[S.view]}"]`);if(b&&!b.disabled){act[NEXT[S.view]]();render()}e.preventDefault()}
-  else if(e.key==='ArrowLeft'&&S.view==='questions'&&S.Q.i>0){act.qprev();render()}});
+  else if(e.key==='ArrowLeft'&&S.view==='questions'&&S.Q.i>0){act.qprev();render()}
+  else if(e.key==='ArrowLeft'&&S.view==='intervals'&&S.I.i>0){act.iprev();render()}});
+document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-a]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();li.click()}},true);
 window.addEventListener('hashchange',go);
 
-function start(saved){if(saved&&saved.L&&saved.A)S=saved;S.view='';go()}
+function start(saved){if(saved&&saved.L&&Array.isArray(saved.L.open)&&saved.N&&Array.isArray(saved.N.open)&&saved.K&&Array.isArray(saved.K.open)&&saved.A&&saved.I&&saved.A.r<D.assoc.length&&saved.K.r<D.steps.length&&saved.K.open.length===D.steps[saved.K.r].steps.length)S=saved;S.view='';go()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

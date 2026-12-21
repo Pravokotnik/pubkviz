@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiz night answer sheet</title>
-<meta name="claude:search" content="A printable two-page A4 answer sheet for a five-round pub quiz: team name and score summary, boxes for a letters round, a numbers round and ten general questions, plus cut-out slips for a step-by-step clue round and an associations round. Plain black on white for printing.">
+<meta name="claude:search" content="A printable two-page A4 answer sheet for a six-round pub quiz: team name and score summary, boxes for a letters round, a numbers round and ten general questions, plus cut-out slips for a step-by-step clue round and an associations round, and a table of lower and upper bounds for an intervals round. Plain black on white for printing.">
 <style>
 @page{size:A4;margin:12mm}
 *{box-sizing:border-box;min-width:0}
@@ -14,6 +14,7 @@ body{margin:0;font:11pt/1.35 "Helvetica Neue",Arial,sans-serif;color:#000}
 @media print{html{background:#fff}.page{margin:0;box-shadow:none;width:auto;min-height:0;padding:0;break-after:page}.page:last-child{break-after:auto}.noprint{display:none}}
 @media screen and (max-width:820px){.page{width:auto;margin:10px;padding:16px}}
 h1{font-size:20pt;margin:0}
+h2,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h2{font-size:13pt;margin:12px 0 6px;padding:4px 8px;background:#000;color:#fff;display:flex;justify-content:space-between}
 h2 small{font-weight:400;font-size:9pt}
 .top{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
@@ -38,7 +39,7 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
 </style>
 </head>
 <body>
-<p class="noprint">Print this page (Cmd + P / Ctrl + P) on A4, double-sided or two sheets. One copy per team. Cut the slips on page 2 apart, or let teams tear them off.</p>
+<p class="noprint">Print this page (Cmd + P / Ctrl + P) on A4, double-sided or two sheets. One copy per team. Page 2 is all slips: cut them apart, or let teams tear them off.</p>
 
 <section class="page">
   <div class="top">
@@ -48,8 +49,8 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
   <div class="line" style="margin-top:8px"><span>Team name</span></div>
 
   <table class="sum" style="margin-top:10px">
-    <tr><th>Letters</th><th>Numbers</th><th>Questions</th><th>Step by step</th><th>Associations</th><th>Total</th></tr>
-    <tr><td></td><td></td><td></td><td></td><td></td><td style="border-width:2.5px"></td></tr>
+    <tr><th>Letters</th><th>Numbers</th><th>Questions</th><th>Step by step</th><th>Associations</th><th>Intervals</th><th>Total</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td style="border-width:2.5px"></td></tr>
   </table>
   <p class="note">The quizmaster fills in the scores.</p>
 
@@ -76,16 +77,34 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
     <tr><td class="n">4</td><td></td><td></td><td class="n">9</td><td></td><td></td></tr>
     <tr><td class="n">5</td><td></td><td></td><td class="n">10</td><td></td><td></td></tr>
   </table>
+
+  <h2>Round 6 · Intervals <small>2 pts if the answer is inside · +1 for the narrowest correct range</small></h2>
+  <table>
+    <tr><th class="n">#</th><th>From</th><th>To</th><th class="p">Points</th><th class="n">#</th><th>From</th><th>To</th><th class="p">Points</th></tr>
+    <tr><td class="n">1</td><td></td><td></td><td></td><td class="n">9</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">2</td><td></td><td></td><td></td><td class="n">10</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">3</td><td></td><td></td><td></td><td class="n">11</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">4</td><td></td><td></td><td></td><td class="n">12</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">5</td><td></td><td></td><td></td><td class="n">13</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">6</td><td></td><td></td><td></td><td class="n">14</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">7</td><td></td><td></td><td></td><td class="n">15</td><td></td><td></td><td></td></tr>
+    <tr><td class="n">8</td><td></td><td></td><td></td><td class="n"></td><td></td><td></td><td></td></tr>
+  </table>
+
 </section>
 
 <section class="page">
-  <h2>Round 4 · Step by step <small>Step 1: 20 · 2: 18 · 3: 16 · 4: 14 · 5: 12 · 6: 10 · 7: 8</small></h2>
+  <h2>Round 4 · Step by step <small>Step 1: 7 · 2: 6 · 3: 5 · 4: 4 · 5: 3 · 6: 2 · 7: 1</small></h2>
   <p class="note">When you know the answer, cut off the slip and hand it to the quizmaster. They write down the step you handed it in at. One answer per puzzle, so no second guesses.</p>
   <div class="slip"><b>Step by step · Puzzle 1</b>
     <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
     <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
   </div>
   <div class="slip"><b>Step by step · Puzzle 2</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
+  </div>
+  <div class="slip"><b>Step by step · Puzzle 3</b>
     <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
     <div class="row"><div class="line"><span>Answer</span></div><div class="line host"><span>Step (quizmaster)</span></div></div>
   </div>
@@ -98,6 +117,11 @@ th{background:#eee;font-weight:600;height:auto;vertical-align:middle}
     <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
   </div>
   <div class="slip"><b>Associations · Board 2</b>
+    <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
+    <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
+    <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
+  </div>
+  <div class="slip"><b>Associations · Board 3</b>
     <div class="row"><div class="line"><span>Team</span></div><div class="line"><span>Table</span></div></div>
     <div class="grid"><div class="line"><span>A</span></div><div class="line"><span>B</span></div><div class="line"><span>C</span></div><div class="line"><span>D</span></div></div>
     <div class="row"><div class="line"><span>Final answer</span></div><div class="line host"><span>Row (quizmaster)</span></div></div>
