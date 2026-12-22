@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing prompts</title>
+<meta name="claude:search" content="A random drawing prompt picker for a pub quiz drawing round: it shows one item at a time in big letters, from categories like function graphs, probability distributions, animals, furniture, Christmas, programming, machine learning, nostalgia, idioms, Slovenia, food, office life and movie scenes. Press Next for a new item; categories can be switched on and off. Dark wine-red styling with a cream card, like a Pictionary word picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0915;--panel:#43112a;--line:#6a2445;--ink:#f8efe2;--mute:#d8b9c6;--acc:#4fe3c1;--tink:#2a0915}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg) radial-gradient(ellipse at 50% -10%,#5a1634 0,transparent 60%) no-repeat;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(3vw,16px);background:#1d0610;border-bottom:1px solid var(--line)}
+header b{font-weight:800;font-size:20px;margin-right:auto}
+#left{color:var(--mute)}
+main{flex:1;display:grid;place-items:center;padding:clamp(20px,3vw,44px) max(3vw,16px)}
+#card{width:min(100%,1100px);min-height:min(56vh,520px);background:var(--ink);color:var(--tink);border-radius:28px;box-shadow:0 10px 0 #b9a58f,0 24px 50px #0009;display:grid;place-content:center;text-align:center;padding:clamp(24px,4vw,64px);gap:18px}
+#cat{font-weight:600;font-size:clamp(18px,2.4vw,30px);color:#8a2a52}
+#item{font-weight:800;font-size:clamp(40px,7.5vw,112px);line-height:1.05;overflow-wrap:break-word}
+#card.pop{animation:pop .25s}
+@keyframes pop{from{transform:scale(.94);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#card.pop{animation:none}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.btn{min-height:44px;padding:12px 26px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px}
+.btn.go{background:var(--acc);color:#082a22;border-color:var(--acc);font-weight:600;padding-inline:44px}
+.btn:disabled{opacity:.4;cursor:default}
+#cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 max(3vw,16px) 24px;max-width:1240px;margin:auto}
+#cats button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:15px}
+#cats button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <b>Drawing prompts</b>
+  <span id="left"></span>
+</header>
+<main>
+  <div>
+    <div id="card" aria-live="polite"><div id="cat">Press Next</div><div id="item">Ready?</div></div>
+    <div class="bar">
+      <button class="btn" id="back">Back</button>
+      <button class="btn go" id="next">Next</button>
+    </div>
+  </div>
+</main>
+<div id="cats" role="group" aria-label="Categories"></div>
+
+<script>
+{
+/* All items, written in words. Edit freely. */
+const C = {
+  "Function graphs": ["Square function","Absolute value function","Sine function","Cosine function","Exponential function","Reciprocal function","Natural logarithm","Square root function","Cubic function","Tangent function","Sigmoid function","ReLU function","Step function","Floor function","Hyperbolic tangent","Sinc function","Linear function","Constant function"],
+  "Distributions": ["Normal distribution","Uniform distribution","Binomial distribution","Exponential distribution","Poisson distribution","Bimodal distribution","Right-skewed distribution","Log-normal distribution","Student's t-distribution","U-shaped Beta distribution","Chi-squared distribution","Pareto distribution","Long-tail distribution","Dirac delta"],
+  "Animals": ["Penguin","Giraffe","Octopus","Snail","Hedgehog","Flamingo","Kangaroo","Chameleon","Sloth","Narwhal","Platypus","Axolotl","Olm","Lipizzaner horse","Mantis shrimp"],
+  "Furniture": ["Bunk bed","Rocking chair","Hammock","Bar stool","Chest of drawers","Bean bag","Coat rack","Chandelier","Wardrobe","Grandfather clock","Standing desk","Ottoman","Futon","Flat-pack furniture with its manual"],
+  "Christmas": ["Snowman","Candy cane","Christmas stocking","Reindeer","Gingerbread house","Snow globe","Advent wreath","Sleigh","Nutcracker","Santa stuck in a chimney","Ugly Christmas sweater","Mistletoe","Mulled wine","Christmas cookies","Santa Claus","Krampus","Christmas tree","Elf"],
+  "Programming": ["Infinite loop","Merge conflict","404 error","Recursion","Bug in production","Stack Overflow"],
+  "Machine learning": ["Neural network","Decision tree","Overfitting","Gradient descent","K-means clusters","Confusion matrix","Random forest"],
+  "90s and 2000s": ["Tamagotchi","Game Boy","Floppy disk","Nokia 3310","Cassette and a pencil","Walkman","VHS tape"],
+  "Slovenia": ["Lake Bled with its island","Triple Bridge","Ljubljana Dragon","Mount Triglav","Ljubljana Castle","Piran harbour","Hayrack"],
+  "Office life": ["Zoom call on mute","Monday morning","Deadline","Empty coffee machine","A meeting that should have been an email"],
+  "Movie scenes": ["Titanic: I'm flying","Jaws","Home Alone","The Matrix bullet dodge","The Lion King cliff"]
+};
+const names = Object.keys(C);
+let on = new Set(names), deck = [], hist = [], pos = -1;
+try { const s = JSON.parse(localStorage.getItem('drawCats')); if (Array.isArray(s) && s.length) on = new Set(s.filter(n => C[n])); } catch (e) {}
+
+const $ = s => document.querySelector(s);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const pool = () => names.filter(n => on.has(n)).flatMap(n => C[n].map(i => [n, i]));
+function fresh() { const seen = new Set(hist.map(h => h.join('|'))); deck = shuffle(pool().filter(p => !seen.has(p.join('|')))); }
+
+function show() {
+  const card = $('#card'), h = hist[pos];
+  $('#cat').textContent = h ? h[0] : 'Press Next';
+  $('#item').textContent = h ? h[1] : 'Ready?';
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  $('#back').disabled = pos <= 0;
+  const total = pool().length, used = hist.filter(x => on.has(x[0])).length;
+  $('#left').textContent = total ? `${Math.max(total - used, 0)} of ${total} left` : 'Pick a category';
+}
+function next() {
+  if (pos < hist.length - 1) { pos++; show(); return }
+  if (!deck.length) fresh();
+  if (!deck.length) { hist = []; pos = -1; fresh(); }   // everything used: start over
+  if (!deck.length) { show(); return }
+  hist.push(deck.pop()); pos = hist.length - 1; show();
+}
+function back() { if (pos > 0) { pos--; show() } }
+
+function chips() {
+  $('#cats').innerHTML = names.map(n => `<button aria-pressed="${on.has(n)}" data-c="${n}">${n}</button>`).join('');
+}
+$('#cats').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const n = b.dataset.c; on.has(n) ? on.delete(n) : on.add(n);
+  try { localStorage.setItem('drawCats', JSON.stringify([...on])) } catch (e) {}
+  fresh(); chips(); show();
+});
+$('#next').onclick = next; $('#back').onclick = back;
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('#cats')) return;
+  if (e.key === ' ' && e.target.closest && e.target.closest('button')) return;  // the focused button handles Space itself
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next() }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); back() }
+});
+chips(); fresh(); show();
+}
+</script>
+</body>
+</html>
