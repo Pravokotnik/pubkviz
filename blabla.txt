@@ -1,0 +1,24 @@
+1. letters 2 min
+tok k je dolga beseda tok dobijo tock, ce je isto dolga kokr resitev dobijo +3
+
+k klikns tsrat se relvelaajo 1 po 1 crke in da je timer 2 minuti
+
+2. numebers 3 min
+10 tock če zadaneš točno , 5 če si +- 3 od rešitve dobiš 
+3 minute, k kliknš start popa isto k letters 1 po 1 cifre se odprejo
+dejt to namest random:
+ 25×(5×7)+8−2×10=863
+cifre so; 
+863
+Brojevi: 2, 5, 7, 8, 10, 25
+
+
+3. uprašanja
+1 tocka za praviln odg 0.5 tocke ceje odg vsaj 50% praviln
+ta je kul
+
+4. step by step tocke majo smisu
+k se odpre se avtomatično začne 15s odštevat in pol k kliknš naslednjo spet...
+
+
+3. scoring za asocicacije: stolpc je vredn 5 - 1 za vsako odkrotio ,

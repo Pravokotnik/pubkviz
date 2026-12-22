@@ -28,8 +28,8 @@ nav a[aria-current]{background:var(--panel);color:var(--ink)}
 .btn[aria-pressed=true]{background:var(--ink);color:var(--tink)}
 .btn:disabled{opacity:.4;cursor:default}
 main{padding:clamp(20px,3vw,44px) max(3vw,16px);max-width:1400px;margin:auto}
-h1{font-weight:800;font-size:clamp(32px,4.4vw,56px);line-height:1.05;margin:0 0 6px}
-h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,56px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0 0 18px}
 .sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
 .tiles{display:grid;gap:clamp(6px,1vw,14px)}
@@ -95,14 +95,16 @@ h2{font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.1;margin:0}
    QUIZ CONTENT — edit everything here (questions, answers, timers).
    ===================================================================== */
 const D = {
-  timers:{ letters:60, numbers:90, questions:30, steps:20, assoc:30, intervals:30 },
+  timers:{ letters:120, numbers:180, questions:30, steps:15, assoc:30, intervals:30 },
   letters:[
     { letters:"PSHONECTAMRI", best:"ATMOSPHERIC (11)" },
     { letters:"TNRGOEILASEN", best:"GENERATIONS (11)" }
   ],
   numbers:[
-    { target:512, nums:[4,7,2,9,15,75], sol:"75 × 7 − 15 + 2" },
-    { target:863, nums:[5,3,8,6,20,100], sol:"8 × 100 + (20 + 6 − 5) × 3" }
+    // time = seconds on the timer for that round
+    { target:512, nums:[4,7,2,9,15,75],   sol:"75 × 7 − 15 + 2",            time:180 },
+    { target:863, nums:[5,3,8,6,20,100],  sol:"8 × 100 + (20 + 6 − 5) × 3", time:180 },
+    { target:863, nums:[2,5,7,8,10,25],   sol:"25 × (5 × 7) + 8 − 2 × 10",   time:300 }
   ],
   // Same format as your questions JSON.
   questions:[
@@ -209,7 +211,16 @@ function setT(sec){clearInterval(T.id);T={left:sec,total:sec,run:false,id:0};dra
 function startT(){if(T.left<=0)T.left=T.total;clearInterval(T.id);T.run=true;
   try{ac=ac||new AudioContext()}catch(e){}
   T.id=setInterval(()=>{T.left--;if(T.left<=5&&T.left>0)beep(660,.12);if(T.left<=0){T.left=0;T.run=false;clearInterval(T.id);beep(330,.9)}drawT()},1000);drawT()}
-function toggleT(){if(T.run){clearInterval(T.id);T.run=false;drawT()}else startT()}
+const tFor=v=>v==='numbers'?(D.numbers[S.N.r]&&D.numbers[S.N.r].time)||D.timers.numbers:D.timers[v];
+/* Start on letters/numbers also reveals the tiles one by one */
+let AUTO=0;
+function stopAuto(){clearInterval(AUTO);AUTO=0}
+function autoReveal(){stopAuto();const v=S.view;if(v!=='letters'&&v!=='numbers')return;
+  const tag=v==='letters'?'l':'n',arr=v==='letters'?S.L.open:S.N.open;
+  const step=()=>{if(S.view!==v||(v==='letters'?S.L.open:S.N.open)!==arr){stopAuto();return}
+    openNext(arr,tag);render();if(arr.every(Boolean))stopAuto()};
+  if(arr.every(Boolean))return;step();if(!arr.every(Boolean))AUTO=setInterval(step,800)}
+function toggleT(){if(T.run){clearInterval(T.id);T.run=false;stopAuto();drawT()}else{startT();autoReveal()}}
 
 /* ---------- letters ---------- */
 function randLetters(){const v="AAAEEEEIIIOOU",c="BBCCDDDFGGHHLLLMMNNNNPPRRRRSSSSTTTTVWYK";
@@ -217,7 +228,6 @@ function randLetters(){const v="AAAEEEEIIIOOU",c="BBCCDDDFGGHHLLLMMNNNNPPRRRRSSS
   for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function vLetters(){const L=S.L,best=L.r<D.letters.length?D.letters[L.r].best:'',all=L.open.every(Boolean);
   return `<h2>Round 1 · Letters</h2>
-  <p class="sub">Make the longest word from these 12 letters. Each letter can be used once. 1 point per letter, +5 for the longest correct word in the room.</p>
   ${rounds(D.letters.length,L.r,'lr')}
   <div class="tiles" style="grid-template-columns:repeat(6,minmax(0,1fr))">${L.letters.map((x,i)=>`<button class="tile ${L.open[i]?'on':''} ${POP.has('l'+i)?'pop':''}" data-a="lt" data-k="${i}">${L.open[i]?esc(x):'?'}</button>`).join('')}</div>
   <div class="bar">
@@ -226,7 +236,7 @@ function vLetters(){const L=S.L,best=L.r<D.letters.length?D.letters[L.r].best:''
     ${best?`<button class="btn" data-a="lbest">${L.best?'Hide longest word':'Show longest word'}</button>`:''}
     ${RESET}
   </div>
-  ${L.best&&best?`<div class="reveal">${esc(best)}</div><p class="hint">Longest word the quizmaster found. A team may find an equally long or longer valid word.</p>`:''}`}
+  ${L.best&&best?`<div class="reveal">${esc(best)}</div>`:''}`}
 
 /* ---------- numbers ---------- */
 function solve(nums,target){
@@ -252,7 +262,6 @@ function solve(nums,target){
 function randNumbers(){return{target:101+rnd(899),nums:[...Array(4)].map(()=>1+rnd(9)).concat([pick([10,15,20]),pick([25,50,75,100])])}}
 function vNumbers(){const N=S.N,t=String(N.target).split(''),all=N.open.every(Boolean);
   return `<h2>Round 2 · Numbers</h2>
-  <p class="sub">Reach the target using the six numbers with + − × ÷. Each number once, no fractions. Exact: 15 points · off by 1–5: 10 · off by 6–10: 5.</p>
   ${rounds(D.numbers.length,N.r,'nr')}
   <p class="hint">Target</p>
   <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:min(100%,420px)">${t.map(d=>`<button class="tile ${N.open[0]?'on':''} ${POP.has('n0')?'pop':''}" data-a="nt" data-k="0">${N.open[0]?d:'?'}</button>`).join('')}</div>
@@ -269,7 +278,6 @@ function vNumbers(){const N=S.N,t=String(N.target).split(''),all=N.open.every(Bo
 /* ---------- questions ---------- */
 function vQuestions(){const Q=S.Q,x=D.questions[Q.i];
   return `<h2>Round 3 · General knowledge <span class="pts">${Q.i+1} / ${D.questions.length}</span></h2>
-  <p class="hint">2 points per correct answer</p>
   <p class="qt">${esc(x.question)}</p>
   ${Q.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
   <div class="bar">
@@ -277,13 +285,11 @@ function vQuestions(){const Q=S.Q,x=D.questions[Q.i];
     <button class="btn" data-a="qans">${Q.ans?'Hide answer':'Show answer'}</button>
     <button class="btn go" data-a="qnext" ${Q.i<D.questions.length-1?'':'disabled'}>Next question</button>
     ${RESET}
-  </div>
-  <p class="hint">Tip: go through all ten first, then come back with Previous and show the answers together.</p>`}
+  </div>`}
 
 /* ---------- step by step ---------- */
 function vSteps(){const K=S.K,x=D.steps[K.r],top=K.open.lastIndexOf(true),all=K.open.every(Boolean);
   return `<h2>Round 4 · Step by step ${top>=0?`<span class="pts">now worth ${x.steps[top].points}</span>`:''}</h2>
-  <p class="sub">Seven clues, hardest first; the earlier you hand in your slip, the more points. When you know it, write the answer on your slip and hand it in: the quizmaster writes the current step on it. One slip per team per puzzle.</p>
   ${rounds(D.steps.length,K.r,'kr','Puzzle')}
   <ol class="steps">${x.steps.map((st,i)=>`<li class="${K.open[i]?'on':''} ${i===top?'cur':''}" data-a="kt" data-k="${i}" role="button" tabindex="0"><b>${i+1}</b>${K.open[i]?`<span>${esc(st.clue)}</span>`:'<span class="q">?</span>'}<small>${st.points} ${st.points===1?'pt':'pts'}</small></li>`).join('')}</ol>
   ${K.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
@@ -297,7 +303,6 @@ function vSteps(){const K=S.K,x=D.steps[K.r],top=K.open.lastIndexOf(true),all=K.
 function vAssoc(){const A=S.A,x=D.assoc[A.r],L='ABCD';
   const stage=Math.max(0,...A.open.map(k=>+k[1]+1));
   return `<h2>Round 5 · Associations ${stage?`<span class="pts">final now worth ${ASSOC_PTS[Math.min(stage,4)-1]}</span>`:''}</h2>
-  <p class="sub">Four clues lead to each column word; the four column words lead to the final answer. Hand in your slip any time; the quizmaster writes the current row on it. Final: 20 / 15 / 10 / 5 by row · +2 per correct column.</p>
   ${rounds(D.assoc.length,A.r,'ar','Board')}
   <div class="board">${x.columns.map((c,ci)=>`<div class="col"><h3>${esc(c.label||L[ci])}</h3>
     ${c.clues.map((w,ri)=>{const k=ci+''+ri,on=A.open.includes(k);return `<button class="f ${on?'on':''}" data-a="af" data-k="${k}">${on?esc(w):L[ci]+(ri+1)}</button>`}).join('')}
@@ -314,7 +319,6 @@ function vAssoc(){const A=S.A,x=D.assoc[A.r],L='ABCD';
 /* ---------- intervals ---------- */
 function vIntervals(){const I=S.I,x=D.intervals[I.i];
   return `<h2>Round 6 · Intervals <span class="pts">${I.i+1} / ${D.intervals.length}</span></h2>
-  <p class="hint">Write a lower and an upper bound. 2 points if the true answer is inside your range, +1 for the narrowest correct range in the room.</p>
   <p class="qt">${esc(x.question)}</p>
   ${I.ans?`<div class="reveal">${esc(x.answer)}</div>`:''}
   <div class="bar">
@@ -327,7 +331,6 @@ function vIntervals(){const I=S.I,x=D.intervals[I.i];
 /* ---------- home & key ---------- */
 const R=[['Letters','12 letters, longest word wins','letters'],['Numbers','Hit the target with + − × ÷','numbers'],['Questions','10 general knowledge questions','questions'],['Step by step','7 clues, the earlier the better','steps'],['Associations','4 columns, 1 final answer','assoc'],['Intervals','15 estimates: give a range','intervals']];
 function vHome(){return `<h1>Quiz night in six rounds</h1>
-  <p class="sub">Show this screen on the projector. Every team gets one answer sheet; you mark the sheets after the quiz. Use the buttons to reveal letters, numbers and clues, and the timer at the top. Keyboard: → reveals the next thing, T starts or pauses the timer.</p>
   <div class="rounds">${R.map((r,i)=>`<a href="#${r[2]}"><i>${i+1}</i><h3>${r[0]}</h3><p>${r[1]}</p></a>`).join('')}</div>
   <div class="bar"><a class="btn" style="text-decoration:none" href="answer-sheet.html" target="_blank">Open the printable answer sheet</a><button class="btn" data-a="restart">Reset all rounds</button></div>`}
 function vKey(){return `<h2>Answer key</h2><p class="sub">For marking the sheets. Letters and numbers can also have other valid answers.</p>
@@ -342,22 +345,22 @@ function vKey(){return `<h2>Answer key</h2><p class="sub">For marking the sheets
 
 function rounds(n,cur,act,word='Round'){
   if(n<2&&act!=='lr'&&act!=='nr')return '';
-  return `<div class="bar">${[...Array(n)].map((_,i)=>`<button class="btn" aria-pressed="${cur===i}" data-a="${act}" data-k="${i}">${word} ${i+1}</button>`).join('')}${act==='lr'||act==='nr'?`<button class="btn" aria-pressed="${cur===n}" data-a="${act}" data-k="${n}">Random</button>`:''}</div>`}
+  return `<div class="bar">${[...Array(n)].map((_,i)=>`<button class="btn" aria-pressed="${cur===i}" data-a="${act}" data-k="${i}">${word} ${i+1}</button>`).join('')}${act==='lr'?`<button class="btn" aria-pressed="${cur===n}" data-a="${act}" data-k="${n}">Random</button>`:''}</div>`}
 
 const V={home:vHome,letters:vLetters,numbers:vNumbers,questions:vQuestions,steps:vSteps,assoc:vAssoc,intervals:vIntervals,key:vKey};
 function render(){$('#stage').innerHTML=V[S.view]();POP.clear();
   $('#nav').innerHTML=VIEWS.map(([k,t])=>`<a href="#${k}" ${k===S.view?'aria-current="page"':''}>${t}</a>`).join('')}
 
-function go(){const h=location.hash.slice(1);const v=V[h]?h:'home';if(v!==S.view){S.view=v;if(D.timers[v])setT(D.timers[v])}render()}
+function go(){const h=location.hash.slice(1);const v=V[h]?h:'home';if(v!==S.view){stopAuto();S.view=v;if(tFor(v))setT(tFor(v))}render()}
 
 /* ---------- actions ---------- */
 const act={
-  lr(k){const L=S.L;L.r=+k;L.letters=L.r<D.letters.length?D.letters[L.r].letters.split(''):randLetters();L.open=Array(12).fill(false);L.best=false;setT(D.timers.letters)},
+  lr(k){const L=S.L;L.r=+k;L.letters=L.r<D.letters.length?D.letters[L.r].letters.split(''):randLetters();L.open=Array(12).fill(false);L.best=false;stopAuto();setT(D.timers.letters)},
   lt(k){flip(S.L.open,+k,'l')},
-  lnext(){if(openNext(S.L.open,'l'))startT()}, lall(){S.L.open.forEach((o,i)=>{if(!o)POP.add('l'+i)});S.L.open.fill(true);startT()}, lbest(){S.L.best=!S.L.best},
-  nr(k){const N=S.N;N.r=+k;const x=N.r<D.numbers.length?D.numbers[N.r]:randNumbers();N.target=x.target;N.nums=x.nums.slice();N.open=Array(7).fill(false);N.sol='';setT(D.timers.numbers)},
+  lnext(){openNext(S.L.open,'l')}, lall(){stopAuto();S.L.open.forEach((o,i)=>{if(!o)POP.add('l'+i)});S.L.open.fill(true)}, lbest(){S.L.best=!S.L.best},
+  nr(k){const N=S.N;N.r=+k;const x=N.r<D.numbers.length?D.numbers[N.r]:randNumbers();N.target=x.target;N.nums=x.nums.slice();N.open=Array(7).fill(false);N.sol='';stopAuto();setT(tFor('numbers'))},
   nt(k){flip(S.N.open,+k,'n')},
-  nnext(){if(openNext(S.N.open,'n'))startT()}, nall(){S.N.open.forEach((o,i)=>{if(!o)POP.add('n'+i)});S.N.open.fill(true);startT()},
+  nnext(){openNext(S.N.open,'n')}, nall(){stopAuto();S.N.open.forEach((o,i)=>{if(!o)POP.add('n'+i)});S.N.open.fill(true)},
   nsol(){const N=S.N,pre=N.r<D.numbers.length&&D.numbers[N.r].sol;
     if(N.sol){N.sol='';return}
     if(pre){N.sol=pre;return}
@@ -365,7 +368,7 @@ const act={
     setTimeout(()=>{const b=solve(N.nums,N.target);N.sol=b.d?`Closest: ${b.e} = ${b.v} (off by ${b.d})`:`${b.e} = ${b.v}`;render()},30)},
   qprev(){S.Q.i--;S.Q.ans=false;setT(D.timers.questions)}, qnext(){S.Q.i++;S.Q.ans=false;setT(D.timers.questions);startT()}, qans(){S.Q.ans=!S.Q.ans},
   kr(k){S.K={r:+k,open:Array(D.steps[+k].steps.length).fill(false),ans:false};setT(D.timers.steps)}, knext(){openNext(S.K.open);setT(D.timers.steps);startT()},
-  kt(k){S.K.open[+k]=!S.K.open[+k]}, kans(){S.K.ans=!S.K.ans},
+  kt(k){S.K.open[+k]=!S.K.open[+k];if(S.K.open[+k]){setT(D.timers.steps);startT()}}, kans(){S.K.ans=!S.K.ans},
   ar(k){S.A={r:+k,open:[],cols:[],fin:false};setT(D.timers.assoc)},
   af(k){const o=S.A.open,i=o.indexOf(k);if(i<0)o.push(k);else o.splice(i,1)},
   aft(){S.A.fin=!S.A.fin},
@@ -373,7 +376,7 @@ const act={
     for(let c=0;c<4;c++)if(!A.open.includes(c+''+row))A.open.push(c+''+row);setT(D.timers.assoc);startT()},
   ac(k){S.A.cols[+k]=!S.A.cols[+k]}, acols(){S.A.cols=[1,1,1,1]}, afin(){S.A.fin=true;S.A.cols=[1,1,1,1]},
   iprev(){S.I.i--;S.I.ans=false;setT(D.timers.intervals)}, inext(){S.I.i++;S.I.ans=false;setT(D.timers.intervals);startT()}, ians(){S.I.ans=!S.I.ans},
-  restart(){S=fresh();setT(60)},
+  restart(){stopAuto();S=fresh();setT(60)},
   // Reset round: closes everything in the round on screen and resets the timer
   reset(){const v=S.view;
     if(v==='letters'){S.L.open.fill(false);S.L.best=false}
@@ -382,7 +385,7 @@ const act={
     if(v==='steps'){S.K.open.fill(false);S.K.ans=false}
     if(v==='assoc')S.A={r:S.A.r,open:[],cols:[],fin:false};
     if(v==='intervals')S.I={i:0,ans:false};
-    setT(D.timers[v]||T.total)}
+    stopAuto();setT(tFor(v)||T.total)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act[b.dataset.a](b.dataset.k);render()});
 $('#tgo').onclick=toggleT;
@@ -395,7 +398,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))re
 document.addEventListener('keydown',e=>{const li=e.target.closest&&e.target.closest('li[data-a]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();li.click()}},true);
 window.addEventListener('hashchange',go);
 
-function start(saved){if(saved&&saved.L&&Array.isArray(saved.L.open)&&saved.N&&Array.isArray(saved.N.open)&&saved.K&&Array.isArray(saved.K.open)&&saved.A&&saved.I&&saved.A.r<D.assoc.length&&saved.K.r<D.steps.length&&saved.K.open.length===D.steps[saved.K.r].steps.length)S=saved;S.view='';go()}
+function start(saved){if(saved&&saved.L&&Array.isArray(saved.L.open)&&saved.N&&Array.isArray(saved.N.open)&&saved.K&&Array.isArray(saved.K.open)&&saved.A&&saved.I&&saved.A.r<D.assoc.length&&saved.N.r<D.numbers.length&&saved.K.r<D.steps.length&&saved.K.open.length===D.steps[saved.K.r].steps.length)S=saved;S.view='';go()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
